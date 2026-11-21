@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export HOME="/home/opc"
+export PATH="/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:$PATH"
+
 LOG_FILE="/var/log/antigravity-update.log"
 echo "[$(date -u +'%Y-%m-%dT%H:%M:%SZ')] Checking for Antigravity IDE updates..." >> "$LOG_FILE"
 
