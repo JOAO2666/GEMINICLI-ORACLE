@@ -1,0 +1,20 @@
+[Unit]
+Description=Web Terminal (ttyd + tmux + Antigravity CLI)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opc
+Group=opc
+WorkingDirectory=/home/opc
+Environment=HOME=/home/opc
+Environment=TERM=xterm-256color
+Environment=COLORTERM=truecolor
+Environment=PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin
+ExecStart=/usr/local/bin/ttyd -W -O -p 7681 -T xterm-256color -t fontSize=15 -t "titleFixed=Antigravity CLI - Oracle PC" -t disableLeaveAlert=true /usr/local/bin/agy-web-session.sh
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

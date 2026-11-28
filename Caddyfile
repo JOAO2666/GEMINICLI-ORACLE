@@ -4,8 +4,15 @@
   }
 }
 
-obsidian.129-148-23-167.nip.io {
-  reverse_proxy obsidian:3000 {
-    flush_interval -1
+cli.129-148-23-167.nip.io, cli.129-148-23-167.sslip.io {
+  basic_auth {
+    {$CLI_BASIC_AUTH_USER} {$CLI_BASIC_AUTH_HASH}
   }
+  reverse_proxy host.docker.internal:7681
 }
+
+# obsidian.129-148-23-167.nip.io {
+#   reverse_proxy obsidian:3000 {
+#     flush_interval -1
+#   }
+# }

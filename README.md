@@ -195,12 +195,28 @@ Permite conectar e controlar suas sessões de agentes diretamente de **qualquer 
 1. **Acesso Direto**: Acesse [https://antigravity.google.com/](https://antigravity.google.com/) logado com sua conta Google AI Pro.
 2. **Instância Dedicada**: O servidor na nuvem aparece listado automaticamente sob **Remote Control Instances** como **`oracle-pc`** (🟢 Online), com o botão **Connect**.
 3. **Persistência via systemd**: O daemon do CLI roda como serviço nativo do sistema (`antigravity-cli-daemon.service`) com *linger* ativo (`loginctl enable-linger opc`) e montagem persistente em `/etc/fstab`, sobrevivendo a reinicializações e desconexões SSH.
-4. **Gerenciador 1-Clique no Windows**: Execute [CONTROLE_REMOTO_ORACLE.bat](CONTROLE_REMOTO_ORACLE.bat) na raiz do projeto para auditar o status do daemon em tempo real.
-5. **Modo Autônomo Total (Estilo Codex - Zero Confirmações)**: Execute [MODO_AUTONOMO_CODEX.bat](MODO_AUTONOMO_CODEX.bat) para configurar o `oracle-pc` para executar todas as tarefas de ponta a ponta sem pedir aprovação ou permissão:
+4. **Atualização Diária Automática**: `scripts/antigravity-update.sh` + `systemd/antigravity-autoupdate.{service,timer}` verificam e aplicam novas versões do `agy` diariamente e reiniciam o daemon quando há atualização.
+5. **Gerenciador 1-Clique no Windows**: Execute [CONTROLE_REMOTO_ORACLE.bat](CONTROLE_REMOTO_ORACLE.bat) na raiz do projeto para auditar o status do daemon em tempo real.
+6. **Modo Autônomo Total (Estilo Codex - Zero Confirmações)**: Execute [MODO_AUTONOMO_CODEX.bat](MODO_AUTONOMO_CODEX.bat) para configurar o `oracle-pc` para executar todas as tarefas de ponta a ponta sem pedir aprovação ou permissão:
    - Injeta `--dangerously-skip-permissions` e `--mode accept-edits` automaticamente via wrapper nativo e systemd.
    - Define `autoExecutionPolicy: CASCADE_COMMANDS_AUTO_EXECUTION_EAGER` e concessões wildcard (`command(*)`, `read_file(*)`, `write_file(*)`, etc.) em `config.json`, `projects/outside-of-project.json` e `default-cli-project.json`.
    - Permite leitura e escrita em qualquer workspace sem alertas manuais na interface mobile ou web.
    - Instruções de agente `AGENTS.md` e `GEMINI.md` sincronizadas com a diretriz de autonomia total.
+
+### Opção 3: Terminal Web Completo (`ttyd` + `tmux` + Caddy Basic Auth)
+
+Para usar **todos** os recursos interativos da TUI do `agy` pelo navegador (incluindo `/swarm`, `/swarm board`, `/teamwork`, `/diff`, `/config`, `/mcp` e bash direto):
+
+- **Proxy HTTPS protegido**: configurado no [`Caddyfile`](Caddyfile) em `cli.<SEU-DOMINIO>` apontando para `host.docker.internal:7681` com `basic_auth` (`CLI_BASIC_AUTH_USER` / `CLI_BASIC_AUTH_HASH` no `.env`).
+- **Sessão persistente**: [`scripts/agy-web-session.sh`](scripts/agy-web-session.sh) abre ou reanexa a sessão `tmux` chamada `agy` (com [`config/tmux.conf`](config/tmux.conf) ajustada para mouse, `256color` e resize dinâmico), servida em background por [`systemd/agy-web-terminal.service`](systemd/agy-web-terminal.service).
+
+### Opção 4: App Mobile AGY Remote (`agy-connector` P2P / Relay Iroh)
+
+Para controlar o `agy` da VM Oracle diretamente do app Android/iOS **AGY Remote**:
+
+- Execute [`scripts/setup-agy-connector.sh`](scripts/setup-agy-connector.sh) (instala `agy-connector`, registra o workspace e libera a porta `58407/udp` no `firewalld`) e configure [`systemd/agy-connector.service`](systemd/agy-connector.service).
+- Execute `agy-connector pair` na VM para gerar o QR Code/código de pareamento único e confirmar os 6 dígitos exibidos no celular.
+- O fork do app Android pré-configurado com Relay ativo por padrão e o APK compilado estão publicados em [`JOAO2666/agy-remote`](https://github.com/JOAO2666/agy-remote).
 
 ## Comandos MCP e Interface do Antigravity CLI
 

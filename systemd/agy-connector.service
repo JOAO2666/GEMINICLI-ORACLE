@@ -1,0 +1,14 @@
+[Unit]
+Description=AGY Remote connector
+
+[Service]
+ExecStart=/home/opc/.local/bin/agy-connector run
+Environment=PATH=/home/opc/.gemini/bin:/home/opc/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+Environment=RUST_LOG=agy_connector=info
+StandardOutput=append:/home/opc/.config/agy-connector/connector.log
+StandardError=append:/home/opc/.config/agy-connector/connector.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
